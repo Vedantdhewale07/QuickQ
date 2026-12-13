@@ -157,18 +157,13 @@ Run:
 Visit:
 
 `http://localhost:8080`
+## 🔐 Demo Access
 
-## 🔐 Initial Admin Account
+QuickQ provides role-based access for Admin, Staff, and Customers.
 
-The initial application seed account is:
+Demo login credentials are available separately for project evaluation.
 
-| Field | Value |
-|---|---|
-| Email | admin@quickq.com |
-| Password | Admin@123 |
-
-**Important:** Change the default password after your first login. Do not use default credentials in a production deployment.
-
+For security reasons, default credentials are not published in this repository.
 ## 🗄️ Database Information
 
 - Database: `quickq_db`
