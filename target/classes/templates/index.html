@@ -1,0 +1,109 @@
+
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>QuickQ |Smart bank</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+            <span>QuickQ</span>
+            <span class="small fw-normal opacity-75">
+        | Smart Queue Management &amp; Waiting-Time Prediction System
+    </span>
+        </a>
+
+        <div class="ms-auto d-flex gap-2">
+            <a class="btn btn-outline-light btn-sm" href="/login">Login</a>
+            <a class="btn btn-light btn-sm" href="/register">Register</a>
+        </div>
+
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="container">
+
+        <span class="eyebrow">SMART BANK • SMARTER WAITING</span>
+
+        <h1>
+            Skip the line.<br>
+            <span>Not your time.</span>
+        </h1>
+
+        <p>
+            Book your bank token online, track your queue position
+            and know your estimated waiting time.
+        </p>
+
+        <a class="btn btn-primary btn-lg" href="/register">
+            Book Your Token
+        </a>
+
+    </div>
+</header>
+
+
+<main class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-end mb-4">
+
+        <div>
+            <div class="eyebrow">BANKING MADE SIMPLE</div>
+            <h2>Available Services</h2>
+        </div>
+
+        <a href="/login">Check your token →</a>
+
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-4" th:each="s:${services}">
+
+            <div class="service-card h-100">
+
+                <div class="service-code" th:text="${s.serviceCode}">
+                    CD
+                </div>
+
+                <h5 th:text="${s.serviceName}">
+                    Cash Deposit
+                </h5>
+
+                <p th:text="${s.description}">
+                    Service details
+                </p>
+
+                <small th:text="${s.averageTime} + ' min average service time'">
+                    5 min
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+    © 2026 QuickQ Smart Bank · Smart Queue Management
+</footer>
+
+</body>
+</html>

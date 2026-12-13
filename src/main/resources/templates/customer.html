@@ -1,0 +1,309 @@
+
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <meta http-equiv="refresh" content="10">
+
+    <title>Customer Dashboard | QuickQ</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .live-card {
+            padding: 22px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+        }
+
+        .token-number {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .status-badge {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .waiting { background: #fff3cd; color: #856404; }
+        .called { background: #cfe2ff; color: #084298; }
+        .completed { background: #d1e7dd; color: #0f5132; }
+        .absent { background: #f8d7da; color: #842029; }
+
+        .live-indicator {
+            color: #198754;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .serving-box {
+            background: rgba(13,110,253,0.08);
+            border-radius: 12px;
+            padding: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="/">
+            QuickQ
+        </a>
+
+        <form method="post" action="/logout">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button class="btn btn-outline-light btn-sm">
+                Logout
+            </button>
+        </form>
+
+    </div>
+</nav>
+
+<main class="container py-5">
+
+    <div class="eyebrow">CUSTOMER PORTAL</div>
+
+    <h2>
+        Welcome,
+        <span th:text="${user.name}">Customer</span>
+    </h2>
+
+    <p class="text-muted">
+        Book your banking service and track your queue in real time.
+    </p>
+
+    <div class="alert alert-success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div class="alert alert-danger"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- BOOK TOKEN -->
+
+    <section class="panel mt-4">
+
+        <h4 class="fw-bold">Book a New Token</h4>
+
+        <p class="text-muted">
+            Select your banking service to generate a queue token.
+        </p>
+
+        <form method="post"
+              action="/customer/book"
+              class="row g-3">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="col-md-8">
+
+                <select class="form-select"
+                        name="serviceId"
+                        required>
+
+                    <option value="">
+                        Choose a banking service
+                    </option>
+
+                    <option th:each="s : ${services}"
+                            th:value="${s.id}"
+                            th:text="${s.serviceName + ' — ' + s.averageTime + ' min'}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <button class="btn btn-primary w-100">
+                    Generate My Token
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- LIVE QUEUE TRACKING -->
+
+    <section class="panel mt-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <h4 class="fw-bold mb-0">
+                My Live Queue
+            </h4>
+
+            <span class="live-indicator">
+                ● Auto refresh: 10 seconds
+            </span>
+
+        </div>
+
+        <div class="row g-3 mt-2">
+
+            <div class="col-12"
+                 th:each="t : ${tokens}">
+
+                <div class="live-card">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <div>
+                            <div class="text-muted small">
+                                YOUR TOKEN NUMBER
+                            </div>
+
+                            <div class="token-number"
+                                 th:text="${t.tokenNumber}">
+                            </div>
+                        </div>
+
+                        <span class="status-badge"
+                              th:text="${t.status}"
+                              th:classappend="${#strings.toLowerCase(t.status)}">
+                        </span>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                BANKING SERVICE
+                            </div>
+
+                            <strong th:text="${t.service.serviceName}">
+                            </strong>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                QUEUE POSITION
+                            </div>
+
+                            <strong th:if="${t.status == 'WAITING'}"
+                                    th:text="${queueService.position(t)}">
+                            </strong>
+
+                            <strong th:unless="${t.status == 'WAITING'}">
+                                -
+                            </strong>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                ESTIMATED WAIT
+                            </div>
+
+                            <strong th:if="${t.status == 'WAITING'}"
+                                    th:text="${queueService.waitingMinutes(t) + ' minutes'}">
+                            </strong>
+
+                            <strong th:unless="${t.status == 'WAITING'}">
+                                -
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CURRENTLY SERVING -->
+
+                    <div class="serving-box mt-3">
+
+                        <div class="text-muted small">
+                            CURRENTLY SERVING FOR THIS SERVICE
+                        </div>
+
+                        <strong th:if="${currentlyServing[t.service.id] != null}"
+                                th:text="${currentlyServing[t.service.id].tokenNumber}">
+                        </strong>
+
+                        <strong th:unless="${currentlyServing[t.service.id] != null}">
+                            No customer currently being served
+                        </strong>
+
+                    </div>
+
+                    <!-- STATUS MESSAGES -->
+
+                    <div class="mt-3">
+
+                        <div th:if="${t.status == 'WAITING'}"
+                             class="text-primary fw-semibold">
+                            Your turn is approaching. Please wait.
+                        </div>
+
+                        <div th:if="${t.status == 'CALLED'}"
+                             class="text-success fw-bold">
+                            Your token has been called! Please visit the service counter.
+                        </div>
+
+                        <div th:if="${t.status == 'COMPLETED'}"
+                             class="text-success fw-semibold">
+                            Your banking service has been completed successfully.
+                        </div>
+
+                        <div th:if="${t.status == 'ABSENT'}"
+                             class="text-danger fw-semibold">
+                            You were marked absent. Please contact the bank staff.
+                        </div>
+
+                    </div>
+
+                    <div class="text-muted small mt-3"
+                         th:text="${'Booked: ' + #temporals.format(t.bookingTime,'dd-MM-yyyy hh:mm a')}">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div th:if="${#lists.isEmpty(tokens)}"
+             class="text-center text-muted py-4">
+
+            You have not booked any tokens yet.
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
